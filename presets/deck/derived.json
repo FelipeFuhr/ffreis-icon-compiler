@@ -1,6 +1,6 @@
 {
   "_generated": "GENERATED — do not edit by hand; run `npm run sync:deck`",
-  "source": "ffreis-workspace-manager/workspace/{registry.yaml,palette.json}",
+  "source": ".claude/wsmgr/registry.yaml + ffreis-workspace-manager/workspace/palette.json",
   "palette": {
     "rosewater": {
       "hex": "#f5e0dc",
@@ -141,6 +141,14 @@
     "ws-urbs": "indigo",
     "ws-commerce": "fuchsia",
     "ws-forma": "mint",
-    "ws-media": "emerald"
+    "ws-media": "emerald",
+    "ws-editify": "amethyst",
+    "ws-flowgraph": "azure",
+    "ws-agentic": "turquoise",
+    "ws-controlplane": "gold",
+    "ws-markforge": "coral",
+    "ws-seo": "teal",
+    "ws-vanessa": "apricot",
+    "ws-design": "jade"
   }
 }
