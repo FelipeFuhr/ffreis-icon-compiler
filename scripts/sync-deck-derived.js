@@ -37,17 +37,32 @@ const PRESET_DIR = join(REPO_ROOT, 'presets', 'deck');
 export const DERIVED_PATH = join(PRESET_DIR, DERIVED_FILENAME);
 
 /**
- * Where the private fleet checkout lives. Sibling in the flat workspace by
- * default; overridable so this runs from a git worktree or a different layout.
+ * Where the `ffreis-workspace-manager` checkout lives (still owns
+ * `workspace/palette.json` — a generic, committed repo artifact). Sibling in
+ * the flat workspace by default; overridable so this runs from a git
+ * worktree or a different layout.
  */
 export function fleetDir() {
   return process.env.FFREIS_WORKSPACE_MANAGER ?? resolve(REPO_ROOT, '..', 'ffreis-workspace-manager');
 }
 
+/**
+ * Where `registry.yaml` lives now. That repo's "remove personal instance
+ * data" pass (#105) moved it OUT into the private profile dir, sibling to
+ * `ffreis-workspace-manager` itself rather than nested under it — unlike
+ * `palette.json`, which stayed (it carries no personal data).
+ */
+function registryPath(dir = fleetDir()) {
+  return join(dir, '..', '.claude', 'wsmgr', 'registry.yaml');
+}
+
+function palettePath(dir = fleetDir()) {
+  return join(dir, 'workspace', 'palette.json');
+}
+
 /** True when the registry + palette exports are readable. */
 export function fleetPresent(dir = fleetDir()) {
-  return existsSync(join(dir, 'workspace', 'registry.yaml')) &&
-    existsSync(join(dir, 'workspace', 'palette.json'));
+  return existsSync(registryPath(dir)) && existsSync(palettePath(dir));
 }
 
 /** "#89b4fa" -> "137,180,250". The rgb field is a pure function of hex; never hand-write it. */
@@ -59,10 +74,17 @@ function hexToRgb(hex) {
 
 /**
  * The deck key id that stands for a registry workspace. The hub has no anchor of
- * its own — it IS the picker's `root` key.
+ * its own — it IS the picker's `root` key. Every other workspace keeps its slug
+ * verbatim EXCEPT one that doesn't already carry the `ws-` prefix (`markforge`,
+ * the fleet's only one) — mirrors `icon_stem` in
+ * `ffreis-deck-actions/crates/deck/src/commands/workspaces.rs`, which the
+ * generated deck.yaml items use to name the icon file. The two must agree: this
+ * id is also this overlay's accent key, which `presets/deck/keys.yaml`'s matching
+ * `id:` turns into the compiled `<id>.png` filename deck.yaml goes looking for.
  */
 function keyIdFor(workspace, meta) {
-  return meta?.hub ? 'ws-root' : workspace;
+  if (meta?.hub) return 'ws-root';
+  return workspace.startsWith('ws-') ? workspace : `ws-${workspace}`;
 }
 
 /**
@@ -72,8 +94,8 @@ function keyIdFor(workspace, meta) {
  * @returns {{_generated: string, source: string, palette: object, accents: object}}
  */
 export function buildDerived(dir = fleetDir()) {
-  const registry = yaml.load(readFileSync(join(dir, 'workspace', 'registry.yaml'), 'utf8')) ?? {};
-  const paletteExport = JSON.parse(readFileSync(join(dir, 'workspace', 'palette.json'), 'utf8'));
+  const registry = yaml.load(readFileSync(registryPath(dir), 'utf8')) ?? {};
+  const paletteExport = JSON.parse(readFileSync(palettePath(dir), 'utf8'));
 
   const palette = {};
   for (const [name, spec] of Object.entries(paletteExport.colors ?? {})) {
@@ -98,7 +120,7 @@ export function buildDerived(dir = fleetDir()) {
 
   return {
     _generated: 'GENERATED — do not edit by hand; run `npm run sync:deck`',
-    source: 'ffreis-workspace-manager/workspace/{registry.yaml,palette.json}',
+    source: '.claude/wsmgr/registry.yaml + ffreis-workspace-manager/workspace/palette.json',
     palette,
     accents,
   };
@@ -115,8 +137,8 @@ function main() {
 
   if (!fleetPresent(dir)) {
     console.error(
-      `ffreis-workspace-manager not found at ${dir}\n` +
-        `set FFREIS_WORKSPACE_MANAGER=<path> to point at the fleet checkout`,
+      `registry/palette not found (registry: ${registryPath(dir)}, palette: ${palettePath(dir)})\n` +
+        `set FFREIS_WORKSPACE_MANAGER=<path> to point at the ffreis-workspace-manager checkout`,
     );
     process.exit(1);
   }
