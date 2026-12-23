@@ -92,6 +92,8 @@ keys:
   - { id: ws-home, label: HOUSE, glyph: { source: fontawesome, name: compass-drafting } }
   - { id: ws-paysim, label: PAYSIM, glyph: { source: fontawesome, name: credit-card } }
   - { id: ws-watermarker, label: WATERMARK, glyph: { source: fontawesome, name: stamp } }
+  - { id: ws-flemming, label: FLEMMING, glyph: { source: fontawesome, name: graduation-cap } }
+  - { id: ws-ffreis, label: FFREIS, glyph: { source: fontawesome, name: id-card } }
 
   # ── brand marks (Simple Icons) ─────────────────────────────────────────
   - { id: claude, label: CLAUDE, accent: violet, glyph: { source: simpleicons, name: claude } }
