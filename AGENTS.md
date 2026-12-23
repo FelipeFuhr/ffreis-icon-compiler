@@ -11,8 +11,8 @@ A **config-driven icon compiler**. Pipeline, per key:
 definition {glyph:{source,name}, accent, label, badge?, nav?}
   → glyph resolver ({source,name} → inline <svg viewBox="0 0 64 64" fill="currentColor">)
   → template (deck-key HTML/CSS, rem units, --accent/--accent-rgb vars) + glyph
-  → Playwright render @ size (rem design; size is config, default 100)
-  → PNG  (the deck's draw_icon decodes PNG — output MUST be PNG, not JPEG)
+  → Playwright render @ each LADDER rung (rem design; sizes/formats are config)
+  → PNG / WebP / JPEG per rung, + manifest.json
 ```
 
 The **compiler** (`src/`) is generic. A **preset** (`presets/deck/`) is data:
@@ -22,8 +22,24 @@ bake deck assumptions into `src/`.
 
 ## Hard constraints
 
-- **Output is PNG.** The Fifine D6 engine (`ffreis-deck`) decodes PNG only, then
-  JPEG-encodes for the device itself. Emitting JPEG here breaks the deck.
+- **The DEVICE rung is `100x100-png`, and only PNG.** The Fifine D6 engine
+  (`ffreis-deck`) decodes PNG only, then JPEG-encodes for the device itself. The
+  ladder may carry any other rung alongside it — bigger sizes for the software
+  deck, WebP for web surfaces — but a deck build that drops `100x100-png`, or
+  swaps it for `100x100-webp`, breaks the physical deck at the next sync.
+  `hasDeviceRung()` warns about exactly that; it warns rather than fails because
+  a non-deck preset has no business being told about a D6.
+- **A rung is rendered, never resampled.** `deviceScaleFactor = size/DESIGN_PX`
+  means every rung comes out of the vector source at its own precision. Do not
+  "optimize" the ladder by scaling one rung down into another — that reintroduces
+  the exact softness the ladder exists to remove.
+- **A label that would be ellipsized fails the build.** `component.css` has
+  `text-overflow: ellipsis` as the last-resort visual guarantee, but
+  `render/label-fit.js` shrinks the text to a legibility floor first and throws
+  if it still overflows. Never "fix" a long label by shortening it to a
+  character count — measure it; the capsule holds ~12 characters at full size,
+  and the hand-shortened `MARKFOR`/`ENTITLE`/`CONTROL` labels were guarding a
+  budget that was never real.
 - **Design in `rem`, not `px`.** The component is authored against a 100-unit
   design where the key is `16rem`. Output size is configurable by scaling the
   root font-size / Playwright `deviceScaleFactor` — never by editing layout.

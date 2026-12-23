@@ -72,7 +72,7 @@ keys:
   - { id: ws-ml, label: ML, glyph: { source: fontawesome, name: brain } }
   - { id: ws-stock, label: STOCK, glyph: { source: fontawesome, name: chart-line } }
   - { id: ws-content, label: CONTENT, glyph: { source: fontawesome, name: feather } }
-  - { id: ws-entitlements, label: ENTITLE, glyph: { source: fontawesome, name: key } }
+  - { id: ws-entitlements, label: ENTITLEMENTS, glyph: { source: fontawesome, name: key } }
   - { id: ws-desk, label: DESK, glyph: { source: fontawesome, name: sliders } }
   - { id: ws-foundry, label: FOUNDRY, glyph: { source: fontawesome, name: hammer } }
   - { id: ws-games, label: GAMES, glyph: { source: fontawesome, name: gamepad } }
@@ -83,13 +83,15 @@ keys:
   - { id: ws-forma, label: FORMA, glyph: { source: fontawesome, name: shapes } }
   - { id: ws-media, label: MEDIA, glyph: { source: fontawesome, name: photo-film } }
   - { id: ws-agentic, label: AGENTIC, glyph: { source: fontawesome, name: robot } }
-  - { id: ws-controlplane, label: CONTROL, glyph: { source: fontawesome, name: sitemap } }
+  - { id: ws-controlplane, label: CONTROLPLANE, glyph: { source: fontawesome, name: sitemap } }
   - { id: ws-design, label: DESIGN, glyph: { source: fontawesome, name: palette } }
   - { id: ws-editify, label: EDITIFY, glyph: { source: fontawesome, name: scissors } }
   - { id: ws-flowgraph, label: FLOW, glyph: { source: fontawesome, name: diagram-project } }
   - { id: ws-seo, label: SEO, glyph: { source: fontawesome, name: magnifying-glass-chart } }
   - { id: ws-vanessa, label: VANESSA, glyph: { source: fontawesome, name: images } }
-  - { id: ws-markforge, label: MARKFOR, glyph: { source: fontawesome, name: stamp } }
+  - { id: ws-home, label: HOUSE, glyph: { source: fontawesome, name: compass-drafting } }
+  - { id: ws-paysim, label: PAYSIM, glyph: { source: fontawesome, name: credit-card } }
+  - { id: ws-watermarker, label: WATERMARK, glyph: { source: fontawesome, name: stamp } }
 
   # ── brand marks (Simple Icons) ─────────────────────────────────────────
   - { id: claude, label: CLAUDE, accent: violet, glyph: { source: simpleicons, name: claude } }
