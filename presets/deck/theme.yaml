@@ -9,6 +9,26 @@
 #
 # Palette precedence: compiler defaults < derived.json < this file.
 size: 100
+
+# The output LADDER this preset's icons are built at. `size:` above stays the
+# single-rung default for `validate`/`preview`; this is what a plain `build`
+# writes.
+#
+# WHY MORE THAN THE DEVICE RUNG. 100x100 PNG is the only rung `ffreis-deck`
+# decodes, and that is a hardware fact. But the same artwork is also painted by
+# `deck-gui` — the software deck — at up to 220 logical points, i.e. 440 device
+# px on a 2x display, and by web surfaces that would rather stream WebP. Those
+# consumers used to upscale the 100px raster, which is why the software deck's
+# keys looked big and soft. Every rung here is RENDERED from the vector source
+# at its own precision, not resampled from the rung below.
+#
+# 256 is DESIGN_PX itself (a 1:1 rasterization, no scaling at all); 512 is the
+# editable master. WebP rides along for the web surfaces at the same two sizes
+# the GUI actually asks for.
+output:
+  sizes: [100, 256, 512]
+  formats: [png, webp]
+  quality: 92
 palette:
   amber: { hex: "#ffbd4a", rgb: "255,189,74" }
   cyan: { hex: "#22d3ee", rgb: "34,211,238" }

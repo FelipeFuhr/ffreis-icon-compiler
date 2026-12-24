@@ -29,7 +29,38 @@ const fontFamilySchema = {
   maxLength: 64,
 };
 
-/** A theme: palette (named accents) + default output size + rem design base. */
+/**
+ * The preset's default output ladder: which sizes, in which formats, a plain
+ * `build` writes. Optional — a preset that omits it gets `output/ladder.js`'s
+ * defaults, and `--size`/`--sizes`/`--formats` override it either way.
+ *
+ * It lives in the theme rather than in the CLI because the ladder a consumer
+ * needs is a property of that consumer (the deck needs a 100px PNG for the
+ * device AND bigger rungs for the software deck), not of whoever happens to be
+ * typing the build command.
+ */
+const outputSchema = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    sizes: {
+      type: 'array',
+      minItems: 1,
+      uniqueItems: true,
+      items: { type: 'integer', minimum: 16, maximum: 2048 },
+    },
+    formats: {
+      type: 'array',
+      minItems: 1,
+      uniqueItems: true,
+      items: { type: 'string', enum: ['png', 'jpeg', 'webp'] },
+    },
+    // Only meaningful for the lossy formats; PNG ignores it.
+    quality: { type: 'integer', minimum: 1, maximum: 100 },
+  },
+};
+
+/** A theme: palette (named accents) + default output size/ladder + rem design base. */
 export const themeSchema = {
   $id: 'theme',
   type: 'object',
@@ -38,6 +69,7 @@ export const themeSchema = {
   properties: {
     // Output edge length in px (also the rem design unit). Default lives in defaults.js.
     size: { type: 'integer', minimum: 16, maximum: 2048 },
+    output: outputSchema,
     // OPTIONAL. Omitting it (or declaring only a system stack) opts out of font
     // verification deliberately: there is no webfont behind such a family to check.
     fonts: {

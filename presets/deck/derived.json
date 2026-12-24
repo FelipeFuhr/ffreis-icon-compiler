@@ -146,9 +146,13 @@
     "ws-flowgraph": "azure",
     "ws-agentic": "turquoise",
     "ws-controlplane": "gold",
-    "ws-markforge": "coral",
+    "ws-watermarker": "coral",
+    "ws-home": "jade",
     "ws-seo": "teal",
     "ws-vanessa": "apricot",
-    "ws-design": "jade"
+    "ws-design": "jade",
+    "ws-paysim": "aqua",
+    "ws-flemming": "pear",
+    "ws-ffreis": "orchid"
   }
 }

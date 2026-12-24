@@ -96,9 +96,47 @@ is nothing to verify. The deck preset declares none today.
 npm install
 npx playwright install chromium         # one-time browser download
 icon-compiler validate --preset deck    # validate config against the schema
-icon-compiler build --preset deck --size 100 --out dist/deck/100
-icon-compiler preview --preset deck      # render an HTML contact sheet
+icon-compiler build --preset deck       # the preset's own ladder -> dist/deck/
+icon-compiler build --preset deck --sizes 100,512 --formats png,webp
+icon-compiler build --preset deck --size 100 --out dist/deck/100   # one flat rung
+icon-compiler preview --preset deck     # HTML contact sheet, with a size switcher
 ```
+
+## Output ladder
+
+A plain `build` writes a **ladder**: one directory per *(size, format)* rung,
+plus a `manifest.json` naming them.
+
+```
+dist/deck/100x100-png/<id>.png     <- the ONLY rung ffreis-deck decodes
+dist/deck/100x100-webp/<id>.webp
+dist/deck/256x256-png/<id>.png
+dist/deck/512x512-png/<id>.png
+dist/deck/manifest.json
+```
+
+Every rung is **rendered**, never resampled: the component lays out at
+`DESIGN_PX` CSS px in `rem` and the renderer rasterizes at
+`deviceScaleFactor = size / DESIGN_PX`, so a 512 rung carries 512px of real
+detail. That is the point — the device draws 100x100 and always will, but the
+software deck (`deck-gui`) paints a key at up to 220 logical points, i.e. 440
+device px on a 2x display, and it used to upscale the 100px raster to get there.
+
+The ladder comes from, in order: `--sizes`/`--formats`, the preset's
+`theme.yaml` `output:` block, then the built-in default. `--size <n>` (singular)
+is the legacy single-rung form: it writes flat into `--out` and no manifest, so
+callers written against it keep working. Formats are `png` (lossless, what the
+deck decodes), `jpeg` and `webp`; `--quality` applies to the lossy two.
+
+## Labels
+
+A key's `label` is drawn into the artwork, in a capsule that shrink-wraps the
+text up to a fixed max-width. The render **auto-fits** it — shrinking the text
+to a legibility floor if it would overflow — and **fails the build** if it still
+would not fit, rather than letting CSS ship it ellipsized. The capsule holds
+about 12 characters at full size, which is why `label` is capped at 12 in the
+schema and why the deck preset spells workspace names out (`WATERMARK`,
+`ENTITLEMENTS`) instead of hand-truncating them.
 
 ## Glyph sources
 

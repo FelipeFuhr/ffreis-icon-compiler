@@ -42,5 +42,12 @@ export function withDefaults(theme = {}, derivedPalette = {}) {
   if (theme.fonts !== undefined) {
     merged.fonts = theme.fonts;
   }
+  // Same carry-through rule as `fonts`, and for the same reason: themeSchema is
+  // `additionalProperties: false`, so rebuilding the object without this would
+  // drop a declared ladder before anything could read it — the build would then
+  // quietly write the default rungs instead of the ones the preset asked for.
+  if (theme.output !== undefined) {
+    merged.output = theme.output;
+  }
   return merged;
 }
