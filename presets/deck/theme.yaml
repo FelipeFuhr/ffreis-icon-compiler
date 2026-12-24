@@ -22,11 +22,18 @@ size: 100
 # keys looked big and soft. Every rung here is RENDERED from the vector source
 # at its own precision, not resampled from the rung below.
 #
-# 256 is DESIGN_PX itself (a 1:1 rasterization, no scaling at all); 512 is the
-# editable master. WebP rides along for the web surfaces at the same two sizes
-# the GUI actually asks for.
+# 256 is DESIGN_PX itself — a 1:1 rasterization with no scaling at all, which is
+# the crispest this component can be rendered, and comfortably above the 220
+# logical points `deck-gui` paints a key at. WebP rides along for web surfaces;
+# it costs ~1/6th of the PNG bytes at the same sizes.
+#
+# 512 is DELIBERATELY NOT HERE. Measured on the 73-key deck preset:
+# 256x256-png is 3.8M and 512x512-png is 13M, and nothing reads a 512 rung
+# today — the one display this drives is 1x. A master is one flag away
+# (`--sizes 512`) when something actually needs one; committing 13M of unread
+# PNGs into a device-config repo, rewritten on every icon change, is not.
 output:
-  sizes: [100, 256, 512]
+  sizes: [100, 256]
   formats: [png, webp]
   quality: 92
 palette:
